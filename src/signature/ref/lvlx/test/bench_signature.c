@@ -29,9 +29,10 @@ bench_sqisign(uint64_t bench)
     clock_t t;
     float ms;
 
-    public_key_t pks[bench];
-    secret_key_t sks[bench];
-    signature_t sigs[bench];
+    public_key_t *pks = calloc(bench, sizeof(public_key_t));
+    secret_key_t *sks = calloc(bench, sizeof(secret_key_t));
+    signature_t *sigs = calloc(bench, sizeof(signature_t));
+
     unsigned char msg[32] = { 0 };
 
     for (uint64_t i = 0; i < bench; i++) {
@@ -75,6 +76,10 @@ bench_sqisign(uint64_t bench)
     ms = (1000. * (float)(clock() - t) / CLOCKS_PER_SEC);
     printf("Average verification time [%.2f ms]\n", (float)(ms / bench));
     printf("\x1b[34mAvg verification: %'" PRIu64 " cycles\x1b[0m\n", (t1 - t0) / bench);
+
+    free(pks);
+    free(sks);
+    free(sigs);
 }
 
 // run all tests in module
