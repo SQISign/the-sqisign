@@ -66,7 +66,7 @@ do
 
         cp src/sqisign.c ${DST_PATH}/
 
-        cp src/common/generic/include/{prng,tools,tutil}.h ${DST_PATH}/
+        cp src/common/generic/include/{prng,sqisign_fips202,tools,tutil}.h ${DST_PATH}/
         cp src/common/generic/{mem,prng}.c ${DST_PATH}/
 
         cp src/ec/ref/lvlx/{basis,biextension,ec,isog,normalize}.c ${DST_PATH}/
