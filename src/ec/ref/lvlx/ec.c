@@ -525,7 +525,8 @@ ec_ladder3pt(ec_point_t *R,
              const ec_point_t *P,
              const ec_point_t *Q,
              const ec_point_t *PQ,
-             const ec_curve_t *E)
+             const ec_curve_t *E,
+             unsigned nbits)
 { // The 3-point Montgomery ladder
   // Input:  projective Montgomery points P=(XP:ZP) and Q=(XQ:ZQ) such that xP=XP/ZP and xQ=XQ/ZQ, a scalar k of
   //         bitlength kbits, the difference PQ=P-Q=(XPQ:ZPQ), and the Montgomery curve constants A24 = (A+2C/4C:1).
@@ -544,17 +545,14 @@ ec_ladder3pt(ec_point_t *R,
     ec_copy_point(&X1, P);
     ec_copy_point(&X2, PQ);
 
-    int i, j;
-    digit_t t;
-    for (i = 0; i < NWORDS_ORDER; i++) {
-        t = 1;
-        for (j = 0; j < RADIX; j++) {
-            cswap_points(&X1, &X2, -((t & m[i]) == 0));
-            ec_xDBLADD(&X0, &X1, &X0, &X1, &X2, &E->A24);
-            cswap_points(&X1, &X2, -((t & m[i]) == 0));
-            t <<= 1;
-        };
-    };
+    // Only the low nbits bits of m are processed (nbits <= NWORDS_ORDER * RADIX): a zero bit leaves X1 unchanged.
+    assert(nbits <= NWORDS_ORDER * RADIX);
+    for (unsigned k = 0; k < nbits; k++) {
+        digit_t t = (digit_t)1 << (k % RADIX);
+        cswap_points(&X1, &X2, -((t & m[k / RADIX]) == 0));
+        ec_xDBLADD(&X0, &X1, &X0, &X1, &X2, &E->A24);
+        cswap_points(&X1, &X2, -((t & m[k / RADIX]) == 0));
+    }
     ec_copy_point(R, &X1);
     return 1;
 }
