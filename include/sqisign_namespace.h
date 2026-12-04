@@ -111,9 +111,11 @@
 
 // Namespacing symbols exported from common.c:
 #undef hash_to_challenge
+#undef hash_to_challenge_verify
 #undef public_key_init
 
 #define hash_to_challenge                               SQISIGN_NAMESPACE(hash_to_challenge)
+#define hash_to_challenge_verify                        SQISIGN_NAMESPACE(hash_to_challenge_verify)
 #define public_key_init                                 SQISIGN_NAMESPACE(public_key_init)
 
 // Namespacing symbols exported from dim2.c:

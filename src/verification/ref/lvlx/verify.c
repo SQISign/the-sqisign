@@ -207,7 +207,7 @@ protocols_verify(signature_t *sig, const public_key_t *pk, const unsigned char *
     scalar_t chk_chall;
 
     // recomputing the challenge vector
-    hash_to_challenge(&chk_chall, pk, &E_com, m, l);
+    hash_to_challenge_verify(&chk_chall, pk, &E_com, m, l);
 
     // performing the final check
     for (unsigned i = 0; i < sizeof(sig->chall_coeff) / sizeof(*sig->chall_coeff); i++)
