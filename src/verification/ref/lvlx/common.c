@@ -1,3 +1,4 @@
+#include <assert.h>
 #include <fips202.h>
 #include <tutil.h>
 #include <mp.h>
@@ -12,19 +13,28 @@ public_key_init(public_key_t *pk)
 }
 
 // compute the challenge as the hash of the message and the commitment curve and public key
-void
-hash_to_challenge(scalar_t *scalar,
-                  const public_key_t *pk,
-                  const ec_curve_t *com_curve,
-                  const unsigned char *message,
-                  size_t length)
+static void
+hash_to_challenge_impl(scalar_t *scalar,
+                       const public_key_t *pk,
+                       const ec_curve_t *com_curve,
+                       const unsigned char *message,
+                       size_t length,
+                       int affine_pk)
 {
     // We hash H("SQI" || pk || j(E_com) || message)
 
     // First we encode the public key to bytes and append the Montgomery A-invariant of the commitment curve.
     // The message is absorbed directly into SHAKE to avoid allocating space and copying it into the buffer.
     unsigned char buf[PUBLICKEY_BYTES + FP2_ENCODED_BYTES];
-    public_key_to_bytes(buf, pk);
+    if (affine_pk) {
+        // Verification only: a decoded public key has C = 1, so A is encoded directly (same bytes,
+        // without the inversion of C in proj_to_bytes).
+        assert(fp2_is_one(&pk->curve.C) == 0xFFFFFFFF);
+        fp2_encode(buf, &pk->curve.A);
+        buf[PUBLICKEY_BYTES - 1] = pk->hint_pk;
+    } else {
+        public_key_to_bytes(buf, pk);
+    }
     fp2_encode(buf + PUBLICKEY_BYTES, &com_curve->A);
 
     memset(*scalar, 0, sizeof(*scalar)); // we are usually not writing the full value
@@ -43,4 +53,25 @@ hash_to_challenge(scalar_t *scalar,
     for (unsigned i = 0; i < sizeof(*scalar) / sizeof(**scalar); ++i)
         (*scalar)[i] = BSWAP_DIGIT((*scalar)[i]);
 #endif
+}
+
+void
+hash_to_challenge(scalar_t *scalar,
+                  const public_key_t *pk,
+                  const ec_curve_t *com_curve,
+                  const unsigned char *message,
+                  size_t length)
+{
+    hash_to_challenge_impl(scalar, pk, com_curve, message, length, 0);
+}
+
+// Same output as hash_to_challenge, for a public key decoded by public_key_from_bytes (C = 1). Verification only.
+void
+hash_to_challenge_verify(scalar_t *scalar,
+                         const public_key_t *pk,
+                         const ec_curve_t *com_curve,
+                         const unsigned char *message,
+                         size_t length)
+{
+    hash_to_challenge_impl(scalar, pk, com_curve, message, length, 1);
 }

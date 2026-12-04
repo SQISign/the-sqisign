@@ -63,6 +63,12 @@ void hash_to_challenge(scalar_t *scalar,
                        const unsigned char *message,
                        size_t length);
 
+void hash_to_challenge_verify(scalar_t *scalar,
+                              const public_key_t *pk,
+                              const ec_curve_t *com_curve,
+                              const unsigned char *message,
+                              size_t length);
+
 /**
  * @brief Verification
  *
