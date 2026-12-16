@@ -269,6 +269,7 @@ void ec_mul(ec_point_t *res, const digit_t *scalar, const int kbits, const ec_po
  * @param P a point
  * @param Q a point
  * @param PQ the difference P-Q
+ * @param nbits number of low bits of m to process; the bits of m above nbits must be zero
  * @return 0 if there was an error, 1 otherwise
  */
 int ec_ladder3pt(ec_point_t *R,
@@ -276,7 +277,8 @@ int ec_ladder3pt(ec_point_t *R,
                  const ec_point_t *P,
                  const ec_point_t *Q,
                  const ec_point_t *PQ,
-                 const ec_curve_t *curve);
+                 const ec_curve_t *curve,
+                 unsigned nbits);
 
 /**
  * @brief Linear combination of points of a basis

@@ -54,7 +54,13 @@ compute_challenge_verify(ec_curve_t *E_chall, const signature_t *sig, const ec_c
 
     // recovering the exact challenge
     {
-        if (!ec_ladder3pt(&phi_chall.kernel, sig->chall_coeff, &bas_EA.P, &bas_EA.Q, &bas_EA.PmQ, &phi_chall.curve)) {
+        if (!ec_ladder3pt(&phi_chall.kernel,
+                          sig->chall_coeff,
+                          &bas_EA.P,
+                          &bas_EA.Q,
+                          &bas_EA.PmQ,
+                          &phi_chall.curve,
+                          CHALLENGE_BITS)) {
             return 0;
         };
     }
