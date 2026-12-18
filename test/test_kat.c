@@ -18,6 +18,15 @@ You are solely responsible for determining the appropriateness of using and dist
 
 #define MAX_MARKER_LEN         50
 
+/* Modified 2026-12-17: the KAT directory can be set at build time
+   through KAT_DIR, and the response-file path is built with a bounds-checked snprintf. */
+
+/* Directory holding the KAT .rsp files. The build system sets this to an absolute path; the
+   default keeps the original behaviour of running from <repo>/build/test. */
+#ifndef KAT_DIR
+#define KAT_DIR "../../KAT"
+#endif
+
 #define KAT_SUCCESS             0
 #define KAT_FILE_OPEN_ERROR    -1
 #define KAT_DATA_ERROR         -3
@@ -51,10 +60,15 @@ static int test_sig_kat(int cnt) {
     int                 done;
     int                 ret_val;
 
-    char                fn_rsp[64];
+    char                fn_rsp[sizeof(KAT_DIR) + 64];
     FILE                *fp_rsp;
+    int                 fn_len;
 
-    sprintf(fn_rsp, "../../KAT/PQCsignKAT_%d_%s.rsp", CRYPTO_SECRETKEYBYTES, CRYPTO_ALGNAME);
+    fn_len = snprintf(fn_rsp, sizeof(fn_rsp), "%s/PQCsignKAT_%d_%s.rsp", KAT_DIR, CRYPTO_SECRETKEYBYTES, CRYPTO_ALGNAME);
+    if ( fn_len < 0 || (size_t)fn_len >= sizeof(fn_rsp) ) {
+        printf("KAT file path too long\n");
+        return KAT_FILE_OPEN_ERROR;
+    }
     if ( (fp_rsp = fopen(fn_rsp, "r")) == NULL ) {
         printf("Couldn't open <%s> for read\n", fn_rsp);
         return KAT_FILE_OPEN_ERROR;
