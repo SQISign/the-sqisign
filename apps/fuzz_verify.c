@@ -21,15 +21,13 @@ typedef struct
     size_t smlen;
 } testcase_t;
 
-// Crash on purpose, so that the fuzzer records the input as a failing test case. The null dereference is the mechanism,
-// not a defect.
+// Crash on purpose, so that the fuzzer records the input as a failing test case. abort() is used rather than a store
+// through a null pointer: that store is undefined behaviour, and clang (including afl-clang-lto) removes it, so the
+// check would silently pass.
 static void
 crash()
 {
-    int *p = 0;
-    // cppcheck-suppress nullPointer ; deliberate: this is how the fuzzer is signalled
-    // NOLINTNEXTLINE(clang-analyzer-core.NullDereference) - deliberate: this is how the fuzzer is signalled
-    *p = 0;
+    abort();
 }
 
 static int
